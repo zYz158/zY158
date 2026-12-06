@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>利阳，恭喜你中奖了！</title>
+
+<!--
+  ==========================================================
+  整蛊网页 · 单文件版，双击就能用，不需要任何依赖
+  ----------------------------------------------------------
+  要改内容，只需要往下找到 <script> 里的 CONFIG 对象，
+  那里集中了名字、开场文案、每一句弹窗台词、结局文案。
+  位置大概在第 250 行左右，搜 "CONFIG" 就能定位。
+
+  文案里可以用的占位符：
+    {name}  朋友的名字
+    {n}     当前弹窗编号 / 弹窗总数
+    {p}     假的抽奖进度数字
+  正文里可以写 HTML，比如 <b>加粗</b>、<br> 换行。
+
+  手机、电脑浏览器都能用；不想被音效吵到，点右上角 🔊 关掉。
+  ==========================================================
+-->
+
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    color: #1d1b2e;
+    background:
+      radial-gradient(1100px 620px at 12% -6%, #efe8ff 0%, rgba(239,232,255,0) 62%),
+      radial-gradient(900px 520px at 92% 4%, #ffe6f2 0%, rgba(255,230,242,0) 58%),
+      radial-gradient(800px 500px at 50% 110%, #e6f4ff 0%, rgba(230,244,255,0) 60%),
+      #f8f6ff;
+    overflow: hidden;
+    user-select: none;
+    height: 100dvh;
+  }
+
+  /* ---------- 开场：假中奖页 ---------- */
+  .intro {
+    position: fixed; inset: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px; overflow-y: auto;
+    transition: opacity .35s ease, transform .35s ease;
+  }
+  .intro.gone { opacity: 0; transform: scale(1.06); pointer-events: none; }
+
+  .card {
+    width: min(520px, 92vw); margin: auto;
+    background: #fff; border-radius: 26px;
+    padding: 32px 26px 24px; text-align: center;
+    box-shadow: 0 30px 70px rgba(70, 45, 140, .16), 0 2px 6px rgba(70, 45, 140, .06);
+    border: 1px solid rgba(140, 110, 255, .12);
+    animation: floatIn .6s cubic-bezier(.2, 1.2, .4, 1);
+  }
+  @keyframes floatIn { from { opacity: 0; transform: translateY(18px) scale(.96); } to { opacity: 1; transform: none; } }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: linear-gradient(135deg, #fff0f6, #f2ecff);
+    color: #7b4bd8; font-size: 12.5px; font-weight: 600;
+    padding: 6px 14px; border-radius: 999px; margin-bottom: 16px;
+    border: 1px solid rgba(160, 120, 255, .2);
+  }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: #ff5c8a; animation: blink 1.2s infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+
+  h1 { font-size: clamp(22px, 5.4vw, 29px); line-height: 1.35; margin: 0 0 12px; letter-spacing: .5px; }
+  h1 em, .finale h2 em {
+    font-style: normal;
+    background: linear-gradient(120deg, #7c5cff, #ff5c8a 70%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .desc { font-size: 14.5px; line-height: 1.75; color: #5c5773; margin: 0 0 20px; }
+  .desc b { color: #6b47d6; }
+
+  .prize {
+    display: flex; align-items: center; gap: 12px; text-align: left;
+    background: #faf8ff; border: 1px dashed #ded4ff;
+    border-radius: 16px; padding: 13px 15px; margin-bottom: 22px;
+  }
+  .prize-ico { font-size: 26px; line-height: 1; }
+  .prize-txt { display: flex; flex-direction: column; gap: 3px; }
+  .prize-txt .t { font-size: 14px; font-weight: 600; color: #2c2740; }
+  .prize-txt .s { font-size: 12.5px; color: #8b85a2; line-height: 1.5; }
+
+  .claim {
+    position: relative; width: 100%; border: 0; cursor: pointer;
+    font-family: inherit; font-size: 17px; font-weight: 700; color: #fff;
+    padding: 16px 20px; border-radius: 16px;
+    background: linear-gradient(135deg, #8b6cff, #ff5c8a);
+    box-shadow: 0 12px 26px rgba(139, 108, 255, .38), inset 0 1px 0 rgba(255, 255, 255, .35);
+    transition: transform .16s ease, box-shadow .16s ease;
+    animation: breathe 2.4s ease-in-out infinite;
+  }
+  .claim:hover { transform: translateY(-2px); box-shadow: 0 16px 32px rgba(255, 92, 138, .38); }
+  .claim:active { transform: translateY(1px) scale(.99); }
+  @keyframes breathe { 50% { box-shadow: 0 14px 34px rgba(255, 92, 138, .5), inset 0 1px 0 rgba(255, 255, 255, .35); } }
+
+  .tiny { font-size: 11.5px; color: #a9a3be; margin: 14px 0 0; line-height: 1.6; }
+  .trust { display: flex; justify-content: center; gap: 14px; margin-top: 16px; flex-wrap: wrap; }
+  .trust span { font-size: 11.5px; color: #9a94b2; }
+
+  /* ---------- 扫描遮罩 ---------- */
+  .scan {
+    position: fixed; inset: 0; z-index: 2000; display: none;
+    flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    background: rgba(248, 246, 255, .96); backdrop-filter: blur(4px);
+  }
+  .scan.on { display: flex; }
+  .scan-txt { font-size: 14.5px; color: #4b4566; letter-spacing: .3px; }
+  .scan-bar { width: min(320px, 76vw); height: 8px; border-radius: 99px; background: #e9e4fb; overflow: hidden; }
+  .scan-bar i { display: block; height: 100%; width: 0%; border-radius: 99px; background: linear-gradient(90deg, #8b6cff, #ff5c8a); transition: width .2s linear; }
+  .scan-pct { font-size: 12px; color: #9a94b2; font-variant-numeric: tabular-nums; }
+
+  /* ---------- 顶部 HUD ---------- */
+  .hud {
+    position: fixed; top: 12px; left: 12px; z-index: 900000; display: none;
+    align-items: center; gap: 10px; padding: 8px 13px; border-radius: 999px;
+    background: rgba(255, 255, 255, .82); backdrop-filter: blur(8px);
+    box-shadow: 0 6px 18px rgba(60, 40, 120, .14);
+    font-size: 12px; color: #4b4566; max-width: calc(100vw - 24px);
+  }
+  .hud.on { display: flex; }
+  .meter { width: 54px; height: 6px; border-radius: 99px; background: #eae5f9; overflow: hidden; }
+  .meter i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #8b6cff, #ff5c8a); transition: width .25s ease; }
+  .sound {
+    position: fixed; top: 12px; right: 12px; z-index: 900001;
+    width: 36px; height: 36px; border-radius: 50%; border: 0; cursor: pointer;
+    background: rgba(255, 255, 255, .84); backdrop-filter: blur(8px);
+    box-shadow: 0 6px 18px rgba(60, 40, 120, .14); font-size: 16px; line-height: 1;
+  }
+
+  /* ---------- 弹窗 ---------- */
+  .pop {
+    position: fixed; width: var(--w, 330px);
+    background: #fff; border-radius: 15px; overflow: hidden;
+    transform: rotate(var(--rot, 0deg));
+    box-shadow: 0 20px 44px rgba(34, 20, 70, .26), 0 0 0 1px rgba(60, 40, 120, .07);
+    animation: popIn .19s cubic-bezier(.2, 1.3, .45, 1);
+  }
+  @keyframes popIn { from { opacity: 0; transform: scale(.68); } to { opacity: 1; transform: scale(1); } }
+  .pop-head {
+    display: flex; align-items: center; gap: 8px; padding: 9px 10px 9px 12px;
+    background: linear-gradient(180deg, #f4f1fc, #eae5f8);
+    border-bottom: 1px solid #e2dcf7;
+  }
+  .pop-ico { font-size: 13px; line-height: 1; }
+  .pop-title { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 600; color: #4b4566; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pop-x {
+    border: 0; background: transparent; cursor: pointer; font-size: 13px;
+    color: #8b85a8; font-family: inherit; padding: 3px 7px; border-radius: 6px;
+    line-height: 1; transition: background .15s ease, color .15s ease;
+  }
+  .pop-x:hover { background: #ff3b5c; color: #fff; }
+  .pop-body { padding: 15px 16px 14px; font-size: 13.5px; line-height: 1.65; color: #2c2740; }
+  .pop-body b { color: #7c5cff; }
+  .pop-foot { display: flex; gap: 9px; padding: 0 16px 15px; justify-content: flex-end; }
+  .btn {
+    font-family: inherit; font-size: 12.5px; cursor: pointer; padding: 8px 15px;
+    border-radius: 9px; border: 1px solid #ded8f3; background: #fff; color: #4b4566;
+    transition: transform .12s ease, background .15s ease;
+  }
+  .btn:hover { background: #f6f3ff; }
+  .btn:active { transform: scale(.96); }
+  .btn.primary {
+    border-color: transparent; color: #fff;
+    background: linear-gradient(135deg, #8b6cff, #ff5c8a);
+    box-shadow: 0 6px 16px rgba(139, 108, 255, .32);
+  }
+
+  /* ---------- 震动 / 红闪 ---------- */
+  body.shake { animation: shake .32s ease; }
+  @keyframes shake {
+    10%, 90% { transform: translate(-1px, 0); }
+    20%, 80% { transform: translate(2px, 0); }
+    30%, 50%, 70% { transform: translate(-4px, 0); }
+    40%, 60% { transform: translate(4px, 0); }
+  }
+  .flash {
+    position: fixed; inset: 0; z-index: 899999; pointer-events: none;
+    animation: flash .5s ease-out;
+  }
+  @keyframes flash {
+    0% { box-shadow: inset 0 0 120px 30px rgba(255, 60, 90, .55); }
+    100% { box-shadow: inset 0 0 0 0 rgba(255, 60, 90, 0); }
+  }
+
+  /* ---------- 结局 ---------- */
+  .finale {
+    position: fixed; inset: 0; z-index: 1000000; display: none;
+    align-items: center; justify-content: center; padding: 20px;
+    background: rgba(24, 16, 46, .58); backdrop-filter: blur(7px);
+  }
+  .finale.on { display: flex; animation: fadeIn .28s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .finale-card {
+    width: min(430px, 92vw); background: #fff; border-radius: 24px;
+    padding: 30px 26px 24px; text-align: center;
+    box-shadow: 0 34px 90px rgba(0, 0, 0, .42);
+    animation: cardIn .42s cubic-bezier(.2, 1.35, .4, 1);
+  }
+  @keyframes cardIn { from { opacity: 0; transform: translateY(24px) scale(.92); } to { opacity: 1; transform: none; } }
+
+  .finale-emoji { font-size: 46px; line-height: 1; margin-bottom: 12px; display: block; }
+  .finale h2 { font-size: 23px; margin: 0 0 10px; letter-spacing: .4px; }
+  .finale p { font-size: 13.5px; line-height: 1.8; color: #5c5773; margin: 0 0 6px; }
+  .stats { display: flex; gap: 8px; margin: 20px 0 22px; }
+  .stat {
+    flex: 1; background: #faf8ff; border: 1px solid #eee8ff;
+    border-radius: 14px; padding: 12px 6px;
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .stat b { font-size: 20px; color: #6b47d6; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 11px; color: #9a94b2; }
+  .finale .claim { font-size: 15.5px; padding: 14px; }
+</style>
+</head>
+<body>
+
+<!-- ==================== 开场：假中奖页（文字由 CONFIG 填充） ==================== -->
+<div class="intro" id="intro">
+  <div class="card">
+    <div class="badge"><span class="dot"></span><span id="badgeTxt"></span></div>
+    <h1 id="introTitle"></h1>
+    <p class="desc" id="introDesc"></p>
+
+    <div class="prize">
+      <span class="prize-ico">🎁</span>
+      <span class="prize-txt">
+        <span class="t" id="prizeT"></span>
+        <span class="s" id="prizeS"></span>
+      </span>
+    </div>
+
+    <button class="claim" id="claim"><span id="claimTxt"></span></button>
+    <div class="trust" id="trustBox"></div>
+    <p class="tiny" id="tinyTxt"></p>
+  </div>
+</div>
+
+<!-- ==================== 扫描遮罩 ==================== -->
+<div class="scan" id="scan">
+  <p class="scan-txt" id="scanTxt"></p>
+  <div class="scan-bar"><i id="scanFill"></i></div>
+  <p class="scan-pct" id="scanPct">0%</p>
+</div>
+
+<!-- ==================== 顶部计数 / 音效 ==================== -->
+<div class="hud" id="hud">
+  <span>弹窗 <b id="hudPop" style="color:#6b47d6">0</b></span>
+  <span>·</span>
+  <span>点击 <b id="hudClick" style="color:#ff5c8a">0</b> 次</span>
+  <div class="meter"><i id="hudMeter"></i></div>
+</div>
+<button class="sound" id="sound" title="开关音效">🔊</button>
+
+<!-- ==================== 结局 ==================== -->
+<div class="finale" id="finale">
+  <div class="finale-card">
+    <span class="finale-emoji">🤡</span>
+    <h2 id="finaleTitle"></h2>
+    <p id="finaleDesc"></p>
+    <div class="stats">
+      <div class="stat"><b id="stPop">0</b><span>个弹窗</span></div>
+      <div class="stat"><b id="stClick">0</b><span>次点击</span></div>
+      <div class="stat"><b id="stSec">0</b><span>秒坚持</span></div>
+    </div>
+    <button class="claim" id="surrender"><span id="surrenderTxt"></span></button>
+    <button class="claim" id="replay" style="margin-top:10px;font-size:13.5px;padding:12px;background:#fff;color:#9a94b2;border:1px solid #e9e3fb;box-shadow:none;animation:none"><span>不服，再来一次</span></button>
+  </div>
+</div>
+
+<script>
+/* ==========================================================================
+   1. 配置区 —— 你要改的基本都在这里
+   ========================================================================== */
+var CONFIG = {
+  /* 朋友的名字 */
+  name: '利阳',
+
+  /* 开场页 */
+  badge:   '年度回馈 · 已开奖',
+  title:   '{name}，恭喜你中奖了！',
+  desc:    '你是本次抽奖中第 <b>1</b> 位被抽中的幸运用户，<br>奖品已经为你保留 <b>00:59</b>，请尽快领取。',
+  prizeT:  '神秘大礼包 × 1',
+  prizeS:  '价值 ¥ 9,999 · 由「不太靠谱抽奖公司」提供',
+  claim:   '立即领取奖品',
+  trust:   ['✔ 官方认证', '✔ 全程免费', '✔ 绝不弹窗'],
+  tiny:    '点击即代表你已阅读并同意《不太靠谱活动条款》',
+
+  /* 弹窗台词库，点一次随机抽一条。
+     t = 标题，b = 正文，ok / no = 两个按钮的文字 */
+  msgs: [
+    { t: '系统提示',        b: '{name}，你确定要关掉这个窗口吗？关掉之后，奖品就<b>永久失效</b>了。', ok: '确定关闭', no: '我再想想' },
+    { t: '警告',            b: '检测到 {name} 正在试图逃跑。请点击「确定」继续领取奖品。',                ok: '确定',     no: '确定' },
+    { t: '来自 {name} 的电脑', b: '当前已弹出 <b>{n}</b> 个窗口。这不是病毒，这是惊喜。',               ok: '继续惊喜', no: '不要惊喜' },
+    { t: '实名验证',        b: '请回答：{name} 是不是全世界最可爱的人？',                              ok: '是',       no: '当然是' },
+    { t: '抽奖进度',        b: '奖品正在派发中……当前进度 <b>{p}%</b>（这个数字会往回走）',             ok: '加油',     no: '放弃' },
+    { t: '温馨提示',        b: '{name}，点「取消」也会再弹一个，真的。',                                ok: '试试看',   no: '我不信' },
+    { t: '第 {n} 号弹窗',   b: '本弹窗由 {name} 亲手点出来，请好好珍惜。',                              ok: '珍惜',     no: '不珍惜' },
+    { t: '内存告急',        b: '你已弹出 <b>{n}</b> 个窗口。系统建议：直接点「认输」。',                 ok: '我还能撑', no: '再撑一下' },
+    { t: '在线客服',        b: '在的，请问有什么可以帮您？哦对了，奖品没有。',                          ok: '投诉',     no: '好评' },
+    { t: '最后通知',        b: '这真的是最后一个弹窗了（不是）。',                                      ok: '好的',     no: '不好' },
+    { t: '重要提示',        b: '{name}，你点得越多，弹窗越多。这是常识。',                              ok: '继续点',   no: '停止' },
+    { t: '友情提醒',        b: '你的鼠标已经在求饶了。',                                                ok: '继续',     no: '继续' }
+  ],
+
+  /* 结局 */
+  finaleTitle: '{name}，你被骗了',
+  finaleDesc:  '这张网页里没有奖品，<br>只有一个越点越多的弹窗工厂。',
+  surrender:   '关掉它，我认输',
+  ending:      '已经帮你把 {n} 个窗口全关掉了。<br>记住：所有写着「恭喜你中奖了」的页面，<br>都值得先怀疑三秒。',
+
+  /* 玩法参数 */
+  clicksToFinish: 10,   /* 点多少次进入结局 */
+  maxPopups: 46,        /* 屏幕上最多堆多少个弹窗 */
+  spawnBase: 2,         /* 每点一次新弹几个 */
+  playSound: true       /* 默认是否开音效 */
+};
+
+/* ==========================================================================
+   2. 下面是逻辑，一般不用改
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var S = { clicks: 0, pops: 0, z: 100, t0: 0, sound: CONFIG.playSound, done: false, started: false };
+  var ac = null;
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+  /* 把 {name} {n} {p} 换成实际内容 */
+  function sub(str, popCount) {
+    var p = typeof popCount === 'number' ? popCount : S.pops;
+    return String(str)
+      .replace(/\{name\}/g, CONFIG.name)
+      .replace(/\{n\}/g, String(p))
+      .replace(/\{p\}/g, String(Math.max(0, 99 - p * 3)));
+  }
+
+  function withNameHtml(str) {
+    return String(str).replace(/\{name\}/g, '<em>' + esc(CONFIG.name) + '</em>');
+  }
+
+  /* ---------- 音效 ---------- */
+  function beep(freq, dur, type, vol) {
+    if (!S.sound) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!ac) ac = new AC();
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'square';
+      o.frequency.value = freq;
+      g.gain.value = vol || 0.035;
+      o.connect(g); g.connect(ac.destination);
+      var now = ac.currentTime;
+      o.start(now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + (dur || 0.07));
+      o.stop(now + (dur || 0.07) + 0.02);
+    } catch (e) {}
+  }
+
+  /* ---------- 套用配置 ---------- */
+  function render() {
+    document.title = CONFIG.name + '，恭喜你中奖了！';
+    $('badgeTxt').textContent = CONFIG.badge;
+    $('introTitle').innerHTML = withNameHtml(CONFIG.title);
+    $('introDesc').innerHTML = sub(CONFIG.desc, 0);
+    $('prizeT').textContent = CONFIG.prizeT;
+    $('prizeS').textContent = CONFIG.prizeS;
+    $('claimTxt').textContent = CONFIG.claim;
+    $('tinyTxt').textContent = CONFIG.tiny;
+
+    var tb = $('trustBox');
+    tb.innerHTML = '';
+    (CONFIG.trust || []).forEach(function (t) {
+      var s = document.createElement('span');
+      s.textContent = t;
+      tb.appendChild(s);
+    });
+
+    $('finaleTitle').innerHTML = withNameHtml(CONFIG.finaleTitle);
+    $('finaleDesc').innerHTML = sub(CONFIG.finaleDesc, 0);
+    $('surrenderTxt').textContent = CONFIG.surrender;
+  }
+
+  /* ---------- 造一个弹窗 ---------- */
+  function spawn(m) {
+    if (S.done) return;
+    if (S.pops >= CONFIG.maxPopups) { beep(180, 0.12, 'square', 0.05); return; }
+
+    m = m || CONFIG.msgs[Math.floor(Math.random() * CONFIG.msgs.length)];
+    S.pops++;
+
+    var w = Math.min(330, window.innerWidth * 0.86);
+    var maxX = Math.max(6, window.innerWidth - w - 6);
+    var maxY = Math.max(56, window.innerHeight - 200 - 10);
+    var x = 6 + Math.random() * maxX;
+    var y = 56 + Math.random() * Math.max(10, maxY - 56);
+
+    var el = document.createElement('div');
+    el.className = 'pop';
+    el.style.setProperty('--w', w + 'px');
+    el.style.setProperty('--rot', (Math.random() * 7 - 3.5).toFixed(2) + 'deg');
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    el.style.zIndex = String(++S.z);
+
+    var head = document.createElement('div');
+    head.className = 'pop-head';
+    head.innerHTML = '<span class="pop-ico">' + (Math.random() > 0.55 ? '⚠️' : '💬') +
+                     '</span><span class="pop-title"></span>';
+    head.querySelector('.pop-title').textContent = sub(m.t);
+
+    var xBtn = document.createElement('button');
+    xBtn.className = 'pop-x';
+    xBtn.type = 'button';
+    xBtn.textContent = '✕';
+    xBtn.addEventListener('click', onCloseBtn);
+    head.appendChild(xBtn);
+
+    var body = document.createElement('div');
+    body.className = 'pop-body';
+    body.innerHTML = sub(m.b);
+
+    var foot = document.createElement('div');
+    foot.className = 'pop-foot';
+    var b1 = document.createElement('button');
+    b1.className = 'btn';
+    b1.type = 'button';
+    b1.textContent = sub(m.no);
+    b1.addEventListener('click', onClick);
+    var b2 = document.createElement('button');
+    b2.className = 'btn primary';
+    b2.type = 'button';
+    b2.textContent = sub(m.ok);
+    b2.addEventListener('click', onClick);
+    foot.appendChild(b1);
+    foot.appendChild(b2);
+
+    el.appendChild(head);
+    el.appendChild(body);
+    el.appendChild(foot);
+    drag(el, head);
+    document.body.appendChild(el);
+
+    beep(560 + Math.min(700, S.pops * 14), 0.06, 'square', 0.03);
+    hud();
+    document.title = '(' + S.pops + ') ' + CONFIG.name + '，你被骗了';
+    if (S.pops % 6 === 0) shake();
+  }
+
+  /* 点任意按钮 */
+  function onClick() {
+    if (S.done) return;
+    S.clicks++;
+    if (!S.t0) S.t0 = Date.now();
+    if (S.clicks >= CONFIG.clicksToFinish) { openFinale(); return; }
+
+    var k = CONFIG.spawnBase + Math.min(2, Math.floor(S.clicks / 4));
+    for (var i = 0; i < k; i++) {
+      (function (d) { setTimeout(function () { spawn(); }, d); })(i * 90);
+    }
+    beep(320, 0.08, 'sawtooth', 0.04);
+    hud();
+  }
+
+  /* 点右上角叉号：照样给你补一个 */
+  function onCloseBtn() {
+    if (S.done) return;
+    S.clicks++;
+    if (!S.t0) S.t0 = Date.now();
+    if (S.clicks >= CONFIG.clicksToFinish) { openFinale(); return; }
+    spawn({ t: '认真的吗', b: '点右上角的叉号是没用的，{name}。给你补一个。', ok: '我懂了', no: '我不懂' });
+    beep(240, 0.1, 'triangle', 0.045);
+  }
+
+  function shake() {
+    document.body.classList.remove('shake');
+    void document.body.offsetWidth;
+    document.body.classList.add('shake');
+    setTimeout(function () { document.body.classList.remove('shake'); }, 340);
+    var f = document.createElement('div');
+    f.className = 'flash';
+    document.body.appendChild(f);
+    setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 520);
+  }
+
+  /* 弹窗可以拖动（标题栏按住） */
+  function drag(el, handle) {
+    var on = false, sx = 0, sy = 0, ox = 0, oy = 0;
+    handle.style.cursor = 'grab';
+    handle.addEventListener('mousedown', function (e) {
+      if (e.target.classList.contains('pop-x')) return;
+      on = true; sx = e.clientX; sy = e.clientY;
+      ox = parseFloat(el.style.left) || 0;
+      oy = parseFloat(el.style.top) || 0;
+      el.style.zIndex = String(++S.z);
+      e.preventDefault();
+    });
+    document.addEventListener('mousemove', function (e) {
+      if (!on) return;
+      el.style.left = (ox + e.clientX - sx) + 'px';
+      el.style.top = Math.max(0, oy + e.clientY - sy) + 'px';
+    });
+    document.addEventListener('mouseup', function () { on = false; });
+  }
+
+  function hud() {
+    $('hudPop').textContent = String(S.pops);
+    $('hudClick').textContent = String(S.clicks);
+    $('hudMeter').style.width = Math.min(100, Math.round(S.pops / CONFIG.maxPopups * 100)) + '%';
+  }
+
+  /* ---------- 结局 ---------- */
+  function openFinale() {
+    if (S.done) return;
+    S.done = true;
+    S.sec = S.t0 ? Math.max(1, Math.round((Date.now() - S.t0) / 1000)) : 1;
+    $('stPop').textContent = String(S.pops);
+    $('stClick').textContent = String(S.clicks);
+    $('stSec').textContent = String(S.sec);
+    $('finale').classList.add('on');
+    beep(660, 0.14, 'sine', 0.05);
+    setTimeout(function () { beep(880, 0.18, 'sine', 0.05); }, 130);
+    if (navigator.vibrate) { try { navigator.vibrate([30, 40, 30]); } catch (e) {} }
+  }
+
+  /* 认输：把所有弹窗收掉，换成结束语 */
+  $('surrender').addEventListener('click', function () {
+    var total = S.pops;
+    var ps = document.querySelectorAll('.pop');
+    for (var i = 0; i < ps.length; i++) {
+      (function (p, i) {
+        setTimeout(function () {
+          p.style.transition = 'transform .3s ease, opacity .3s ease';
+          p.style.transform = 'scale(.6)';
+          p.style.opacity = '0';
+          setTimeout(function () { if (p.parentNode) p.parentNode.removeChild(p); }, 320);
+        }, i * 22);
+      })(ps[i], i);
+    }
+    beep(420, 0.1, 'sine', 0.04);
+    setTimeout(function () {
+      document.querySelector('.finale-card').innerHTML =
+        '<span class="finale-emoji">😂</span>' +
+        '<h2>' + esc(CONFIG.name) + '，下次别乱点「领取」</h2>' +
+        '<p>' + sub(CONFIG.ending, total) + '</p>' +
+        '<button class="claim" id="replay2"><span>再玩一次</span></button>';
+      $('replay2').addEventListener('click', function () { location.reload(); });
+    }, Math.min(2600, ps.length * 22 + 420));
+  });
+
+  $('replay').addEventListener('click', function () { location.reload(); });
+
+  $('sound').addEventListener('click', function () {
+    S.sound = !S.sound;
+    this.textContent = S.sound ? '🔊' : '🔇';
+    if (S.sound) beep(700, 0.07, 'sine', 0.04);
+  });
+
+  /* ---------- 点「立即领取」后的流程 ---------- */
+  $('claim').addEventListener('click', function () {
+    if (S.started) return;
+    S.started = true;
+    beep(520, 0.06, 'sine', 0.04);
+    $('scan').classList.add('on');
+
+    var pct = 0;
+    var tips = [
+      '正在校验身份：' + CONFIG.name + ' …',
+      '正在核对奖品库存：充足 …',
+      '正在唤醒弹窗工厂 …',
+      '最后一步：请勿关闭本页面 …'
+    ];
+    var ti = 0;
+    var timer = setInterval(function () {
+      pct = Math.min(99, pct + Math.random() * 16 + 6);
+      $('scanFill').style.width = pct + '%';
+      $('scanPct').textContent = Math.floor(pct) + '%';
+      if (Math.random() > 0.55 && ti < tips.length - 1) { ti++; $('scanTxt').textContent = tips[ti]; }
+    }, 180);
+
+    setTimeout(function () {
+      clearInterval(timer);
+      $('scanFill').style.width = '100%';
+      $('scanPct').textContent = '100%';
+      $('scanTxt').textContent = '校验通过，正在发放奖品 …';
+
+      setTimeout(function () {
+        $('scan').classList.remove('on');
+        $('intro').classList.add('gone');
+        $('hud').classList.add('on');
+        S.t0 = Date.now();
+        spawn({ t: '系统提示', b: '{name}，奖品已到达。请点击下方按钮完成最后一步确认。', ok: '确认领取', no: '暂不领取' });
+        setTimeout(function () {
+          spawn({ t: '来自 {name} 的电脑', b: '友情提示：本页面承诺过「绝不弹窗」。我们撒谎了。', ok: '继续', no: '继续' });
+        }, 420);
+      }, 700);
+    }, 1900);
+  });
+
+  render();
+  hud();
+  document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+})();
+</script>
+</body>
+</html>
