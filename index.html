@@ -8,6 +8,29 @@
 <link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin />
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=JetBrains+Mono:wght@200;300;400;500;700&family=Noto+Sans+SC:wght@300;400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" />
 <style>
+  * {
+  -webkit-font-smoothing: auto !important;
+  -moz-osx-font-smoothing: auto !important;
+}
+
+body {
+  /* 优先 Windows 自带清晰黑体，不加载外部网页字体 */
+  font-family: "Microsoft YaHei UI", "Microsoft YaHei", Segoe UI, sans-serif !important;
+}
+
+/* 标签（DAYS / 时 / 分 这类小字）专用 */
+.count-label {
+  font-weight: 600 !important;
+  color: #fff !important;
+  /* 关掉所有会糊的效果 */
+  text-shadow: none !important;
+  filter: none !important;
+  transform: none !important;
+  letter-spacing: 0.02em;
+  /* 关键：强制像素对齐 */
+  backface-visibility: hidden;
+}
+
   /* ========== 基础 ========== */
   :root{
     --bg:#06070c;
